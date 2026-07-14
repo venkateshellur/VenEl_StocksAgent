@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- <title>KuberGuru Dashboard</title> -->
+    <title>GurAnsh Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css?v=4">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- EULA Modal -->
+    <div id="eula-modal" class="modal">
+        <div class="modal-content glass">
+            <h2>Important Disclaimer / EULA</h2>
+            <p>This AI tool provides suggestions based strictly on historical trends.</p>
+            <p>These are <strong>NOT</strong> guaranteed financial predictions. Decisions made based on this analysis
+                are purely your own responsibility.</p>
+            <button id="accept-btn" class="primary-btn">I Accept</button>
+        </div>
+    </div>
+
+    <!-- Global Header -->
+    <header id="global-header" class="glass">
+        <div class="top-nav">
+            <h1 class="brand-title">GurAnsh</h1>
+            <button id="launch-console-btn" class="secondary-btn">Terminal Mode</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div id="main-container" class="hidden">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="glass">
+            <div class="command-palette">
+                <div class="search-box" style="display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 6px 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; color: var(--text-muted);">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="ticker-input" placeholder="Search tickers..." style="background: transparent; border: none; color: white; outline: none; flex: 1; font-size: 0.95rem;">
+                    <button id="analyze-btn" class="primary-btn" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; box-shadow: none; letter-spacing: 0.5px;">Analyze</button>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 20px;">Market Watch</h2>
+            <div id="ticker-list">
+                <!-- Populated by JS -->
+            </div>
+        </aside>
+
+        <!-- Right Content -->
+        <div id="content-container">
+
+            <main id="dashboard-grid">
+                <!-- Charts Section -->
+                <div id="charts-wrapper" class="hidden" style="grid-column: 1 / -1; display: flex; flex-wrap: nowrap; gap: 20px; width: 100%;">
+                    <!-- Historical Chart -->
+                    <div id="charts-container" class="glass dashboard-card" style="flex: 1; min-width: 0;">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <h2 class="collapsible-header" data-target="stockChart" style="cursor: pointer; user-select: none;" title="Click to hide/show graph">Technical Charts <span style="font-size: 0.8rem; opacity: 0.6;">▼</span></h2>
+                            
+                            <!-- Timeline Controls -->
+                            <div class="timeline-controls" id="chart-timeline-controls" style="display: flex; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 2px;">
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="1d"><span>1D</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="1mo"><span>1M</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="3mo"><span>3M</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="6mo"><span>6M</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="1y" checked><span>1Y</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="5y"><span>5Y</span></label>
+                                <label class="timeline-label"><input type="radio" name="chart-period" value="max"><span>Max</span></label>
+                            </div>
+                        </div>
+                        <div id="stock-chart-content" class="card-content" style="width: 100%; padding: 0;">
+                            <div class="chart-controls" style="display: flex; gap: 15px; font-size: 0.85rem; flex-wrap: wrap; padding: 12px 20px; background: rgba(0,0,0,0.15); border-bottom: 1px solid var(--glass-border);">
+                                <label class="control-label">
+                                    <input type="checkbox" id="live-refresh-toggle" checked> Auto-Refresh
+                                </label>
+                                <label class="control-label">
+                                    <input type="checkbox" id="sma20-toggle"> SMA 20
+                                </label>
+                                <label class="control-label">
+                                    <input type="checkbox" id="sma50-toggle"> SMA 50
+                                </label>
+                                <label class="control-label">
+                                    <input type="checkbox" id="macd-toggle"> MACD
+                                </label>
+                                <label class="control-label">
+                                    <input type="checkbox" id="rsi-toggle"> RSI
+                                </label>
+                            </div>
+                            <div style="position: relative; height: 320px; width: 100%; padding: 20px; box-sizing: border-box;">
+                                <canvas id="stockChart"></canvas>
+                                <div id="chart-message-overlay" class="hidden" style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(245, 158, 11, 0.9); color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; z-index: 10; pointer-events: none; transition: opacity 0.5s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prediction Chart -->
+                    <div id="predict-container" class="glass dashboard-card" style="flex: 1; min-width: 0;">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <h2 class="collapsible-header" data-target="predictChart" style="cursor: pointer; user-select: none;" title="Click to hide/show graph">Trend Prediction <span style="font-size: 0.8rem; opacity: 0.6;">▼</span></h2>
+                            
+                            <!-- Prediction Controls -->
+                            <div class="timeline-controls" id="predict-timeline-controls" style="display: flex; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 2px;">
+                                <label class="timeline-label"><input type="radio" name="predict-horizon" value="5"><span>5D</span></label>
+                                <label class="timeline-label"><input type="radio" name="predict-horizon" value="14" checked><span>14D</span></label>
+                                <label class="timeline-label"><input type="radio" name="predict-horizon" value="30"><span>30D</span></label>
+                            </div>
+                        </div>
+                        <div id="predict-chart-content" class="card-content" style="position: relative; height: 320px; width: 100%;">
+                            <canvas id="predictChart"></canvas>
+                            <div id="predict-message-overlay" class="hidden" style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(245, 158, 11, 0.9); color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; z-index: 10; pointer-events: none; transition: opacity 0.5s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time Horizon Suggestions -->
+                <div id="suggestions-wrapper" class="hidden" style="grid-column: 1 / -1;">
+                    <div class="glass dashboard-card">
+                        <div class="card-header">
+                            <h2>Consensus Suggestions by Horizon</h2>
+                        </div>
+                        <div id="suggestions-container" style="display: flex; gap: 16px; padding: 20px; overflow-x: auto; white-space: nowrap; min-height: 80px; align-items: center;">
+                            <!-- Filled dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Section -->
+                <div id="analysis-container" class="glass hidden dashboard-card">
+                    <div class="card-header">
+                        <h2>GurAnsh Analysis</h2>
+                    </div>
+                    <div class="card-content" id="analysis-content"></div>
+                </div>
+
+                <!-- News Section -->
+                <div id="news-container" class="glass hidden dashboard-card">
+                    <div class="card-header">
+                        <h2>Live Market News</h2>
+                    </div>
+                    <div class="card-content">
+                        <div id="news-feed"></div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <div id="loader" class="hidden">
+            <div class="spinner"></div>
+            <p>Analyzing...</p>
+        </div>
+    </div>
+
+    <!-- Floating Chat Widget -->
+    <div id="floating-chat-widget">
+        <!-- Chat Window -->
+        <div id="chat-container" class="glass hidden dashboard-card popup-chat">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 1rem;">GurAnsh Assistant</h2>
+                <button id="close-chat-btn" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">&times;</button>
+            </div>
+            <div class="card-content chat-content">
+                <div id="chat-history"></div>
+                <div class="chat-input-group">
+                    <input type="text" id="chat-input" placeholder="Ask GurAnsh a question...">
+                    <button id="chat-btn" aria-label="Send Message">
+                        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Action Button -->
+        <button id="chat-fab" class="hidden" title="Chat with GurAnsh">
+            <span>Ask GurAnsh</span> 💬
+        </button>
+    </div>
+
+    <footer id="global-footer" class="glass">
+        <p>GurAnsh Dashboard &copy; 2026. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/static/app.js?v=4"></script>
+</body>
+
+</html>

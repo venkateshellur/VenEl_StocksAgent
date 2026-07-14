@@ -1,0 +1,7 @@
+yfinance
+openai
+python-dotenv
+requests
+plotext
+fastapi
+uvicorn
